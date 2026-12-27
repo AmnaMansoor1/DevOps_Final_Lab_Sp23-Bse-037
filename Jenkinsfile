@@ -74,10 +74,8 @@ stage('Verify Deployment') {
             exit 1
         '''
     }
-}
-
-
-    post {
+}}
+post {
         success {
             echo "Pipeline succeeded: ${IMAGE_NAME}:${IMAGE_TAG} is deployed and healthy on port ${HOST_PORT}."
         }
