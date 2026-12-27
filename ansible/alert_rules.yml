@@ -1,0 +1,12 @@
+
+groups:
+  - name: inventory-api-alerts
+    rules:
+      - alert: AppDown
+        expr: up{job="inventory-api"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Inventory API is down"
+          description: "Prometheus cannot scrape the Inventory API at {{ $labels.instance }}."
