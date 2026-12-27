@@ -47,12 +47,35 @@ pipeline {
             }
         }
 
-        stage('Verify Deployment') {
-            steps {
-                sh 'curl -f --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:3000/health'
-            }
-        }
+        
+stage('Verify Deployment') {
+    steps {
+        sh '''
+            echo "Waiting for Inventory API..."
+
+            for attempt in $(seq 1 15); do
+
+                if curl --silent --show-error --fail \
+                    http://127.0.0.1:3000/health; then
+
+                    echo ""
+                    echo "Health check successful!"
+                    exit 0
+                fi
+
+                echo "Attempt $attempt failed. Retrying in 2 seconds..."
+                sleep 2
+            done
+
+            echo "Health check failed after 15 attempts."
+
+            docker logs "$CONTAINER_NAME" || true
+
+            exit 1
+        '''
     }
+}
+
 
     post {
         success {
